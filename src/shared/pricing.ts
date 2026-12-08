@@ -30,6 +30,7 @@ type PriceVia =
   | 'direct'
   | 'branch-suffix'
   | 'branch-normalized'
+  | 'branch-canonical'
   | 'provider-alias'
   | 'org-branch'
   | 'canonical-maker'
@@ -210,6 +211,16 @@ function hasSuffixKey(mid: string, key: string): boolean {
   return suffixKeys(mid).includes(key)
 }
 
+const DATED_TAIL = /-(?:0[1-9]|1[0-2])\d{2}$/
+
+function canonicalKeysOf(branch: Branch, mid: string): readonly string[] {
+  const canonical = canonicalOf(branch, mid)
+  if (canonical === undefined) return []
+  const bare = normalizeModelId(bareModelOf(canonical))
+  const undated = bare.replace(DATED_TAIL, '')
+  return undated === bare ? [bare] : [bare, undated]
+}
+
 function lookupBranch(branch: Branch, model: string): BranchLookup {
   const lower = lowerModelId(model)
   const normalized = normalizeModelId(model)
@@ -222,6 +233,7 @@ function lookupBranch(branch: Branch, model: string): BranchLookup {
     { match: mid => hasSuffixKey(lowerModelId(mid), lower), via: 'branch-suffix', confidence: 'high' },
     { match: mid => normalizeModelId(mid) === normalized, via: 'branch-normalized', confidence: 'medium' },
     { match: mid => hasSuffixKey(normalizeModelId(mid), normalized), via: 'branch-normalized', confidence: 'medium' },
+    { match: mid => canonicalKeysOf(branch, mid).includes(normalized), via: 'branch-canonical', confidence: 'medium' },
   ]
   for (const stage of stages) {
     const picked = pickCandidates(collectBranch(branch, stage.match))

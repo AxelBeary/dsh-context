@@ -5,7 +5,7 @@ Cost is estimated from [models.dev](https://models.dev) list prices. It is a ref
 ```text
 (provider, model)
 ├─ known provider branch
-│  ├─ exact / suffix / branch dialect / normalized match → that branch's rate
+│  ├─ exact / suffix / branch dialect / normalized / canonical id match → that branch's rate
 │  ├─ no match, single-vendor branch → unpriced: the provider does not list it
 │  └─ no match, multi-vendor branch → keep looking
 ├─ model's org segment is a provider branch → that branch's rate
@@ -17,7 +17,7 @@ Cost is estimated from [models.dev](https://models.dev) list prices. It is a ref
    otherwise → unpriced
 ```
 
-A known provider branch keeps its own rate. A single-vendor branch never borrows another vendor's price; a multi-vendor branch (Azure, Vertex, Cloudflare AI Gateway, OpenRouter, Vercel, OpenCode) may fall through to the maker. The “maker” is the lab named by models.dev's `canonical_model_id`, e.g. `anthropic` in `anthropic/claude-sonnet-5-5`.
+A known provider branch keeps its own rate. A single-vendor branch never borrows another vendor's price; a multi-vendor branch (Azure, Vertex, Cloudflare AI Gateway, OpenRouter, Vercel, OpenCode) may fall through to the maker. The “maker” is the lab named by models.dev's `canonical_model_id`, e.g. `anthropic` in `anthropic/claude-sonnet-5-5`. A branch entry also answers to the bare name of its own canonical id, with a trailing month-and-day build stamp (`deepseek-v4.1-flash-1017` → `deepseek-v4.1-flash`) dropped, so a maker that lists the dated build still prices the undated route. The branch key itself always outranks this, and a single-vendor branch still never borrows another vendor's rate.
 
 Coding/token plan branches are subscription entitlements; models.dev lists them at **0 per-token** cost. They are excluded from per-token pricing, so their routes fall through to the maker's list price as a reference.
 
@@ -39,6 +39,8 @@ The right side is the exact registry face shown in the tooltip.
 | `opencode-go` / `glm-5.3` | `opencode-go` / `glm-5.3` | direct (Zen Go listing) |
 | `anthropic` / `claude-sonnet-4.5` | `anthropic` / `claude-sonnet-4-5-20250929` | normalized spelling |
 | `openrouter` / `anthropic/claude-sonnet-4.5` | `openrouter` / `anthropic/claude-sonnet-4.5` | direct (model keeps its slash) |
+| `deepseek` / `deepseek-v4.1-flash` | `deepseek` / `deepseek-v4-flash` | canonical id, dated build stamp dropped |
+| `vapeap` / `deepseek-v4.1-flash` | `deepseek` / `deepseek-v4-flash` | canonical maker |
 | `unknown` / `acme-private-model-2099` | — | not in the book |
 
 Short aliases such as `k3` are resolved only inside a known provider branch (`kimi-coding` + `k3`). An unknown route needs the full model ID; global suffix guessing is deliberately disabled because it can match an unrelated model.

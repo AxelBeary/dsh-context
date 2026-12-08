@@ -404,6 +404,29 @@ describe('canonical authority and branch dialects', () => {
     assert.equal(priceFaceOf(CANON_BOOK, 'zai-coding-cn', 'glm-5.3')?.pid, 'zhipuai')
   })
 
+  test('a branch entry answers to its canonical id, including a dated build suffix', () => {
+    const dated = bookOf(
+      { deepseek: { 'deepseek-v4-flash': FLASH, 'deepseek-v4-pro': PRO }, relay: { 'ds-flash': KIMI, 'gpt-x': KIMI } },
+      {
+        deepseek: { 'deepseek-v4-flash': 'deepseek/deepseek-v4.1-flash-1017', 'deepseek-v4-pro': 'deepseek/deepseek-v4-pro-0813' },
+        relay: { 'ds-flash': 'deepseek/deepseek-v4-flash', 'gpt-x': 'openai/gpt-x' },
+      },
+    )
+    assert.deepEqual(priceFaceOf(dated, 'deepseek', 'deepseek-v4.1-flash'), {
+      pid: 'deepseek', mid: 'deepseek-v4-flash', rate: FLASH, via: 'branch-canonical', confidence: 'medium', canonical: 'deepseek/deepseek-v4.1-flash-1017',
+    })
+    assert.equal(priceFaceOf(dated, 'deepseek', 'deepseek-v4.1-flash-1017')?.mid, 'deepseek-v4-flash', 'the dated build id matches the canonical id verbatim')
+    assert.equal(priceFaceOf(dated, 'deepseek', 'deepseek-v4-pro-0813')?.mid, 'deepseek-v4-pro')
+    assert.equal(priceFaceOf(dated, 'relay', 'deepseek-v4.1-flash')?.pid, 'deepseek', 'a relay without a branch match still reaches the maker')
+    assert.equal(priceFaceOf(dated, 'deepseek', 'deepseek-v4-flash')?.via, 'direct', 'the branch key still outranks the canonical id')
+  })
+
+  test('a dated tail is dropped only when it is a month and a day', () => {
+    const tail = (canonical: string) => bookOf({ laba: { 'model-z-long-name': FLASH } }, { laba: { 'model-z-long-name': canonical } })
+    assert.equal(priceFaceOf(tail('laba/model-x-1231'), 'laba', 'model-x')?.via, 'branch-canonical')
+    assert.equal(priceFaceOf(tail('laba/model-x-1313'), 'laba', 'model-x'), null)
+  })
+
   test('a single-vendor branch never falls back, while multiple labs need an org or family hint', () => {
     assert.deepEqual(priceResolutionOf(CANON_BOOK, 'anthropic', 'gpt-5.6-sol'), { kind: 'unpriced', miss: { reason: 'model-unknown' } })
     assert.deepEqual(priceResolutionOf(CANON_BOOK, 'unknown', 'mystery'), { kind: 'unpriced', miss: { reason: 'ambiguous', candidates: 2 } })
