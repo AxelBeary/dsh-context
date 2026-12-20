@@ -8,6 +8,12 @@
 [![GitHub stars](https://img.shields.io/github/stars/bowenliang123/dsh-context?style=social)](https://github.com/bowenliang123/dsh-context)
 [![dshfind](https://dshfind.com/api/badge/bowenliang123/dsh-context)](https://dshfind.com/en/plugins/bowenliang123/dsh-context?ref=badge)
 
+> **本 fork 维护者声明 / This fork maintainer's statement**
+>
+> 我不欢迎 Anthropic 的模型（包括 Claude），也不欢迎 Anthropic 公司的产品与软件生态使用我的软件和作品。I do not welcome the use of my software or other work by Anthropic's models (including Claude) or by Anthropic's products and software ecosystem.
+>
+> 本声明仅代表本 fork 维护者，不代表上游项目或作者，也不改变上游许可证。This statement represents the fork maintainer only, not the upstream project or its authors, and does not modify the upstream license.
+
 **适用于 Agent 上下文洞察与管理的最佳 [DeepSeek Harness 插件](https://www.deepseek.com/harness/)。**
 
 > **DeepSeek Harness 官方实名推荐** dsh-context 插件——参见微信公众号文章[《DeepSeek Harness 与插件社区共同成长》](https://mp.weixin.qq.com/s/xqyrRaiBpIcf0jeJzP7W0g)及 [X 上的推文](https://x.com/DeepSeekHarness/status/2119431663642153128)。
